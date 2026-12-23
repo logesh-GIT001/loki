@@ -365,6 +365,14 @@ html[data-theme="dark"] .arsenal-card:hover li::before { color: var(--acid); opa
   .project-card > .card-art { -webkit-mask-image: none; mask-image: none; opacity: 0.45; }
 }
 
+/* ---------- project buttons ---------- */
+
+.gh-mark { width: 1.15em; height: 1.15em; flex: none; }
+/* No opacity transition here: it makes GSAP's reveal settle at opacity 0. */
+.project-cta { gap: 8px; margin-top: 6px; padding: 11px 17px; border: 1px solid rgba(255, 180, 94, 0.6); border-radius: 8px; color: var(--acid); transition: background 0.25s, color 0.25s; }
+.project-cta:hover, .project-cta:focus-visible { opacity: 1; background: var(--acid); color: #1a1006; }
+.work.is-horizontal .work-pan { padding-right: 230px; }
+
 /* ---------- disclosure logos ---------- */
 
 .disclosure-row { grid-template-columns: 28px 118px minmax(0, 1.4fr) minmax(0, 1fr) 48px 26px; column-gap: 18px; row-gap: 3px; }

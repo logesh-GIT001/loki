@@ -28,7 +28,7 @@ function readPage() {
     desc: textOf(el, ".project-desc"),
     stack: listOf(el, ".project-stack li"),
     when: clean([...el.querySelectorAll(".project-meta span")].pop()?.textContent),
-    href: el.querySelector("a.project-link")?.href,
+    href: el.querySelector("a.project-cta")?.href,
   });
   const contact = (prefix) => document.querySelector(`.contact-links a[href^="${prefix}"]`);
   return {
@@ -132,7 +132,7 @@ function buildTopics(page) {
     skillTopic("Code", ["python", "bash", "coding", "programming", "programming languages", "scripting", "automation"], "For code and automation:"),
     {
       keys: ["project", "projects", "work", "built", "build", "portfolio", "repos", "made"],
-      text: "Three tools to look at:",
+      text: "Here are the main projects:",
       list: page.projects.map((p) => `${p.name}: ${p.tagline}`),
       links: [go("See the projects", "#work")],
       next: page.projects.map((p) => p.name),
@@ -142,7 +142,7 @@ function buildTopics(page) {
       strong: true,
       text: `${p.name}. ${p.desc}`,
       list: [`Built with ${joinList(p.stack)}`],
-      links: [p.href && { label: "Open repository", href: p.href }, go("See it here", "#work")],
+      links: [p.href && { label: "View on GitHub", href: p.href }, go("See it here", "#work")],
       next: ["Projects", "Top skills", "Contact"],
     })),
     {
