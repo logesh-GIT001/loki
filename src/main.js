@@ -2,61 +2,18 @@ import Lenis from "lenis";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import "./style.css";
+import "./space.css";
+import { initCardArt } from "./card-art.js";
+import { initHeadline } from "./headline.js";
+import { initLetter } from "./letter.js";
+import { initOrbi } from "./orbi.js";
+import { initProbe } from "./probe.js";
+import { initStarfield, initSkyMeteors, initEarth, decrypt } from "./space.js";
 
 gsap.registerPlugin(ScrollTrigger);
 
 const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const isFinePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-
-/* ------------------------------------------------------------------ */
-/*  Theme lamp                                                         */
-/* ------------------------------------------------------------------ */
-
-const root = document.documentElement;
-const themeToggle = document.querySelector("[data-theme-toggle]");
-const themeMeta = document.querySelector('meta[name="theme-color"]');
-
-function currentTheme() {
-  return root.dataset.theme === "dark" ? "dark" : "light";
-}
-
-function setTheme(theme, { persist = true } = {}) {
-  const next = theme === "dark" ? "dark" : "light";
-
-  root.dataset.theme = next;
-  themeToggle?.classList.toggle("is-on", next === "dark");
-  themeToggle?.setAttribute("aria-pressed", String(next === "dark"));
-  themeToggle?.setAttribute(
-    "aria-label",
-    next === "dark" ? "Pull the cord for light mode" : "Pull the cord for dark mode",
-  );
-
-  if (themeMeta) {
-    themeMeta.setAttribute("content", next === "dark" ? "#0b0b0b" : "#f2f0e9");
-  }
-
-  if (persist) {
-    try {
-      localStorage.setItem("portfolio-theme", next);
-    } catch (error) {}
-  }
-
-  return next;
-}
-
-function toggleTheme() {
-  return setTheme(currentTheme() === "dark" ? "light" : "dark");
-}
-
-setTheme(currentTheme(), { persist: false });
-
-themeToggle?.addEventListener("click", () => {
-  if (themeToggle.classList.contains("is-pulling")) return;
-
-  themeToggle.classList.add("is-pulling");
-  window.setTimeout(() => themeToggle.classList.remove("is-pulling"), 560);
-  window.setTimeout(toggleTheme, 120);
-});
 
 /* ------------------------------------------------------------------ */
 /*  Clock                                                              */
@@ -138,52 +95,10 @@ if (!prefersReduced) {
 const header = document.querySelector(".site-header");
 const progressBar = document.querySelector(".scroll-progress span");
 let lastScroll = 0;
-let lampSwing = 0;
-let lampSwingVelocity = 0;
-let lampSwingRaf = 0;
-
-function renderLampSwing() {
-  themeToggle?.style.setProperty("--lamp-swing", `${lampSwing.toFixed(2)}deg`);
-}
-
-function stepLampSwing() {
-  lampSwingVelocity += -lampSwing * 0.085;
-  lampSwingVelocity *= 0.9;
-  lampSwing += lampSwingVelocity;
-
-  if (Math.abs(lampSwing) > 11) {
-    lampSwing = Math.sign(lampSwing) * 11;
-    lampSwingVelocity *= 0.45;
-  }
-
-  renderLampSwing();
-
-  if (Math.abs(lampSwing) > 0.03 || Math.abs(lampSwingVelocity) > 0.03) {
-    lampSwingRaf = requestAnimationFrame(stepLampSwing);
-  } else {
-    lampSwing = 0;
-    lampSwingVelocity = 0;
-    lampSwingRaf = 0;
-    renderLampSwing();
-  }
-}
-
-function nudgeLampSwing(delta) {
-  if (!themeToggle || prefersReduced) return;
-
-  const impulse = Math.max(-5, Math.min(5, delta * 0.12));
-  if (Math.abs(impulse) < 0.02) return;
-
-  lampSwingVelocity = Math.max(-8, Math.min(8, lampSwingVelocity + impulse));
-  if (!lampSwingRaf) lampSwingRaf = requestAnimationFrame(stepLampSwing);
-}
-
 function handleScroll(scroll) {
   const max = document.documentElement.scrollHeight - window.innerHeight;
   const progress = max > 0 ? Math.min(1, Math.max(0, scroll / max)) : 0;
-  const scrollDelta = scroll - lastScroll;
 
-  if (Math.abs(scrollDelta) > 0.1) nudgeLampSwing(scrollDelta);
   if (progressBar) progressBar.style.transform = `scaleX(${progress})`;
 
   if (header) {
@@ -274,51 +189,25 @@ document.querySelectorAll('a[href^="#"]').forEach((link) => {
 });
 
 /* ------------------------------------------------------------------ */
-/*  Cursor                                                             */
+/*  Space layer: cursor probe, starfield, Earth                       */
 /* ------------------------------------------------------------------ */
 
-const cursor = document.querySelector(".cursor");
-const cursorDot = document.querySelector(".cursor-dot");
-const cursorRing = document.querySelector(".cursor-ring");
-const cursorLabel = document.querySelector(".cursor-label");
-
-if (cursor && isFinePointer && !prefersReduced) {
-  gsap.set([cursorDot, cursorRing], { xPercent: -50, yPercent: -50 });
-
-  const dotX = gsap.quickTo(cursorDot, "x", { duration: 0.18, ease: "power3" });
-  const dotY = gsap.quickTo(cursorDot, "y", { duration: 0.18, ease: "power3" });
-  const ringX = gsap.quickTo(cursorRing, "x", { duration: 0.5, ease: "power3" });
-  const ringY = gsap.quickTo(cursorRing, "y", { duration: 0.5, ease: "power3" });
-
-  window.addEventListener("mousemove", (event) => {
-    cursor.classList.add("is-visible");
-    dotX(event.clientX);
-    dotY(event.clientY);
-    ringX(event.clientX);
-    ringY(event.clientY);
-  });
-
-  document.addEventListener("mouseleave", () => cursor.classList.remove("is-visible"));
-  document.addEventListener("mouseenter", () => cursor.classList.add("is-visible"));
-
-  document.querySelectorAll("a, button, [data-cursor]").forEach((el) => {
-    el.addEventListener("mouseenter", () => {
-      const label = el.getAttribute("data-cursor");
-
-      if (label) {
-        if (cursorLabel) cursorLabel.textContent = label;
-        cursor.classList.add("is-active");
-      } else {
-        cursor.classList.add("is-link");
-      }
-    });
-
-    el.addEventListener("mouseleave", () => {
-      cursor.classList.remove("is-active", "is-link");
-      if (cursorLabel) cursorLabel.textContent = "";
-    });
-  });
-}
+if (isFinePointer && !prefersReduced) initProbe();
+initStarfield({ reduced: prefersReduced });
+initSkyMeteors({ reduced: prefersReduced });
+initCardArt({ reduced: prefersReduced });
+initLetter({ reduced: prefersReduced, finePointer: isFinePointer });
+initOrbi({
+  reduced: prefersReduced,
+  finePointer: isFinePointer,
+  scrollTo: (target) => {
+    if (!target) return;
+    if (lenis) lenis.scrollTo(target, { offset: -86, duration: 1.35 });
+    else target.scrollIntoView({ behavior: prefersReduced ? "auto" : "smooth" });
+  },
+});
+const headline = initHeadline();
+const earth = initEarth({ reduced: prefersReduced });
 
 /* ------------------------------------------------------------------ */
 /*  Magnetic elements                                                  */
@@ -371,41 +260,28 @@ document.querySelectorAll(".scrub").forEach((el) => {
 
 const preloader = document.querySelector(".preloader");
 const preloaderCount = document.querySelector(".preloader-count");
-const preloaderBar = document.querySelector(".preloader-track i");
-const heroTitle = document.querySelector(".hero-title");
-const heroLines = document.querySelectorAll(".hero-title .line-inner");
+const preloaderLimb = document.querySelector(".preloader-limb");
+const heroLines = document.querySelectorAll(".sky-title .line-inner");
 const contactLines = document.querySelectorAll(".contact-line .line-inner");
 
 if (!prefersReduced) {
   gsap.set(heroLines, { yPercent: 112 });
   gsap.set(contactLines, { yPercent: 112 });
-  gsap.set(".hero-meta", { opacity: 0, y: 12 });
-  gsap.set(".hero-copy-wrap", { opacity: 0, y: 28 });
-  gsap.set(".terminal-card", { opacity: 0, y: 34, rotate: window.innerWidth > 700 ? 3 : 0 });
+  gsap.set(".sky-copy", { opacity: 0, y: 28 });
 }
 
 function playHero() {
+  earth?.play();
   if (prefersReduced) {
-    heroTitle?.classList.add("is-lit");
+    headline?.light();
     return;
   }
 
-  const tl = gsap.timeline();
-
-  tl.to(".hero-meta", { opacity: 0.5, y: 0, duration: 0.9, ease: "power3.out" })
-    .to(
-      heroLines,
-      { yPercent: 0, duration: 1.2, ease: "power4.out", stagger: 0.09 },
-      "-=0.55",
-    )
-    .to(".hero-copy-wrap", { opacity: 1, y: 0, duration: 1, ease: "power3.out" }, "-=0.72")
-    .to(
-      ".terminal-card",
-      { opacity: 1, y: 0, rotate: window.innerWidth > 700 ? 0.8 : 0, duration: 1.1, ease: "power3.out" },
-      "-=0.85",
-    );
-
-  heroTitle?.classList.add("is-lit");
+  gsap
+    .timeline()
+    .to(heroLines, { yPercent: 0, duration: 1.5, ease: "power4.out", stagger: 0.12 }, 0.25)
+    .add(() => headline?.light(), 1.05)
+    .to(".sky-copy", { opacity: 1, y: 0, duration: 1.2, ease: "power3.out" }, "-=0.95");
 }
 
 function runPreloader() {
@@ -431,11 +307,11 @@ function runPreloader() {
       onUpdate: () => {
         const value = Math.round(state.value);
         if (preloaderCount) preloaderCount.textContent = String(value).padStart(2, "0");
-        if (preloaderBar) preloaderBar.style.width = `${value}%`;
+        if (preloaderLimb) preloaderLimb.style.strokeDashoffset = String(100 - value);
       },
     })
-      .to(".preloader-word", { yPercent: -18, opacity: 0, duration: 0.5, ease: "power3.in" }, "-=0.12")
-      .to(preloader, { yPercent: -100, duration: 1, ease: "power4.inOut" }, "-=0.2");
+      .to(".preloader-center", { scale: 1.5, opacity: 0, duration: 0.7, ease: "power3.in" }, "+=0.05")
+      .to(preloader, { opacity: 0, duration: 0.6, ease: "power2.out" }, "-=0.2");
   });
 }
 
@@ -870,7 +746,6 @@ function showTerminalHelp() {
     ["pwd", "print working directory"],
     ["whoami", "who is logged in"],
     ["date", "show the current time"],
-    ["theme [dark|light]", "switch the lamp"],
     ["ctf", "start the hidden challenge"],
     ["hint", "ask the ghost for a clue"],
     ["fragments", "show recovered fragments"],
@@ -1123,17 +998,6 @@ function runTerminalCommand(raw) {
     return;
   }
 
-  if (name === "theme") {
-    const target = args[0]?.toLowerCase();
-    if (target === "dark" || target === "light") {
-      setTheme(target);
-    } else {
-      toggleTheme();
-    }
-    printLine(`lamp: ${currentTheme()} mode`, "t-muted");
-    return;
-  }
-
   if (name === "ctf") {
     showCtfBriefing();
     return;
@@ -1359,7 +1223,7 @@ function triggerWipe(command = "rm -rf /") {
   if (lenis) lenis.stop();
 
   const siteParts = gsap.utils.toArray(
-    ".site-header, main > section, .ticker, .footer, .lamp, .session-clock, .terminal-launcher",
+    ".site-header, main > section, .ticker, .footer, .session-clock, .terminal-launcher",
   );
   gsap.killTweensOf(siteParts);
 
@@ -1558,9 +1422,9 @@ if (!prefersReduced) {
     const words = el.querySelectorAll(".scrub-word");
     gsap.fromTo(
       words,
-      { color: "#858176" },
+      { color: "#48566b" },
       {
-        color: "#0d0d0c",
+        color: "#e8eef7",
         stagger: 0.08,
         ease: "none",
         scrollTrigger: {
@@ -1604,10 +1468,39 @@ if (!prefersReduced) {
     scrollTrigger: { trigger: ".contact", start: "top 68%", once: true },
   });
 
-  gsap.to(".hero-glow", {
-    yPercent: 24,
-    ease: "none",
-    scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true },
+  gsap
+    .timeline({
+      scrollTrigger: { trigger: ".sky", start: "top top", end: "bottom top", scrub: true },
+    })
+    .to(".sky-media", { scale: 1.16, yPercent: 10, ease: "none" }, 0)
+    .to(".sky-content", { yPercent: -22, opacity: 0, ease: "none" }, 0);
+
+  gsap.from(".terminal-card", {
+    y: 70,
+    opacity: 0,
+    rotationX: -14,
+    transformPerspective: 1200,
+    duration: 1.3,
+    ease: "power3.out",
+    scrollTrigger: { trigger: ".console", start: "top 65%", once: true },
+  });
+
+  gsap.from(".fame-item > *", {
+    y: 30,
+    opacity: 0,
+    duration: 1,
+    ease: "power3.out",
+    stagger: 0.07,
+    scrollTrigger: { trigger: ".fame-list", start: "top 82%", once: true },
+  });
+
+  gsap.utils.toArray(".section-label").forEach((el) => {
+    ScrollTrigger.create({
+      trigger: el,
+      start: "top 88%",
+      once: true,
+      onEnter: () => decrypt(el),
+    });
   });
 }
 
@@ -1683,10 +1576,10 @@ const createHorizontalGallery = ({ section, track, cards, panFill }) => {
       const delta = gsap.utils.clamp(-1, 1, (cardCenter - viewportCenter) / span);
 
       gsap.set(card, {
-        rotationY: -delta * 26,
+        rotationY: -delta * 14,
         z: -Math.abs(delta) * 260,
-        rotate: delta * 7,
-        y: delta * 30,
+        rotate: delta * 1.5,
+        y: delta * 12,
       });
     });
   };
@@ -2039,847 +1932,6 @@ copyButton?.addEventListener("click", async () => {
     window.location.href = "mailto:logesh.spy@gmail.com";
   }
 });
-
-/* ------------------------------------------------------------------ */
-/*  Letter station                                                     */
-/* ------------------------------------------------------------------ */
-
-const letterScene = document.querySelector("[data-letter-scene]");
-const letterStage = document.querySelector("[data-letter-stage]");
-const letterForm = document.querySelector("[data-letter-form]");
-const letterCard = document.querySelector("[data-letter-card]");
-const letterEnvelope = document.querySelector("[data-letter-envelope]");
-const letterDove = document.querySelector("[data-letter-dove]");
-const letterSuccess = document.querySelector("[data-letter-success]");
-const letterError = document.querySelector("[data-letter-error]");
-const letterDraft = document.querySelector("[data-letter-draft]");
-const letterAgain = document.querySelector("[data-letter-again]");
-const letterName = letterForm?.querySelector('[name="name"]');
-const letterEmail = letterForm?.querySelector('[name="email"]');
-const letterMessage = letterForm?.querySelector('[name="message"]');
-
-let letterBusy = false;
-
-if (
-  letterScene &&
-  letterStage &&
-  letterForm &&
-  letterCard &&
-  letterEnvelope &&
-  letterDove &&
-  letterSuccess &&
-  letterError &&
-  letterName &&
-  letterEmail &&
-  letterMessage
-) {
-  if (isFinePointer && !prefersReduced) {
-    gsap.set(letterCard, { transformPerspective: 1000 });
-
-    const rotateX = gsap.quickTo(letterCard, "rotationX", { duration: 0.7, ease: "power3" });
-    const rotateY = gsap.quickTo(letterCard, "rotationY", { duration: 0.7, ease: "power3" });
-
-    letterStage.addEventListener("mousemove", (event) => {
-      if (letterBusy) return;
-
-      const rect = letterStage.getBoundingClientRect();
-      const x = (event.clientX - (rect.left + rect.width / 2)) / rect.width;
-      const y = (event.clientY - (rect.top + rect.height / 2)) / rect.height;
-
-      rotateX(-y * 7);
-      rotateY(x * 9);
-    });
-
-    letterStage.addEventListener("mouseleave", () => {
-      rotateX(0);
-      rotateY(0);
-    });
-  }
-
-  const clearLetterError = () => {
-    letterError.textContent = "";
-    letterScene.classList.remove("is-error");
-    [letterName, letterEmail, letterMessage].forEach((field) => {
-      field.removeAttribute("aria-invalid");
-    });
-  };
-
-  const getLetterError = () => {
-    const name = letterName.value.trim();
-    const email = letterEmail.value.trim();
-    const message = letterMessage.value.trim();
-
-    if (name.length < 2) {
-      return { field: letterName, message: "Add your name to the letter." };
-    }
-
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
-      return { field: letterEmail, message: "That email doesn't look right." };
-    }
-
-    if (message.length < 8) {
-      return { field: letterMessage, message: "Give the note a little more detail." };
-    }
-
-    return null;
-  };
-
-  const showLetterError = ({ field, message }) => {
-    letterError.textContent = message;
-    letterScene.classList.add("is-error");
-
-    [letterName, letterEmail, letterMessage].forEach((input) => {
-      input.setAttribute("aria-invalid", String(input === field));
-    });
-
-    field.focus({ preventScroll: true });
-
-    if (!prefersReduced) {
-      gsap.fromTo(
-        letterCard,
-        { x: -6 },
-        { x: 0, duration: 0.55, ease: "elastic.out(1, 0.32)", overwrite: "auto" },
-      );
-    }
-  };
-
-  const buildMailto = (name, email, message) => {
-    const subject = `A letter from ${name}`;
-    const body = `From: ${name}\nEmail: ${email}\n\n${message}`;
-    return `mailto:logesh.spy@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-  };
-
-  const resetLetter = () => {
-    letterScene.classList.remove(
-      "is-sealing",
-      "is-sealed",
-      "is-flying",
-      "is-delivered",
-      "is-error",
-    );
-    letterForm.reset();
-    clearLetterError();
-    letterSuccess.setAttribute("aria-hidden", "true");
-    letterSuccess.inert = true;
-    letterForm.inert = false;
-    letterBusy = false;
-
-    gsap.set(
-      [
-        letterCard,
-        letterEnvelope,
-        letterDove,
-        ".envelope-seal",
-        ".envelope-shadow",
-        ".dove-letter",
-        ".dove-copy",
-      ],
-      {
-        clearProps: "transform,opacity",
-      },
-    );
-
-    letterName.focus({ preventScroll: true });
-  };
-
-  letterForm.addEventListener("input", () => {
-    if (letterError.textContent) clearLetterError();
-  });
-
-  letterForm.addEventListener("submit", (event) => {
-    event.preventDefault();
-    if (letterBusy) return;
-
-    const issue = getLetterError();
-
-    if (issue) {
-      showLetterError(issue);
-      return;
-    }
-
-    clearLetterError();
-    letterBusy = true;
-
-    const name = letterName.value.trim();
-    const email = letterEmail.value.trim();
-    const note = letterMessage.value.trim();
-
-    if (letterDraft) letterDraft.href = buildMailto(name, email, note);
-
-    const envelopeRect = letterEnvelope.getBoundingClientRect();
-    const doveRect = letterDove.getBoundingClientRect();
-    const dovePickX =
-      envelopeRect.left + envelopeRect.width / 2 - (doveRect.left + doveRect.width / 2);
-    const dovePickY = envelopeRect.top + envelopeRect.height / 2 - doveRect.bottom + 8;
-
-    letterScene.classList.add("is-sealing");
-
-    if (prefersReduced) {
-      letterScene.classList.add("is-sealed", "is-flying", "is-delivered");
-      letterSuccess.setAttribute("aria-hidden", "false");
-      letterSuccess.inert = false;
-      letterForm.inert = true;
-      letterBusy = false;
-      return;
-    }
-
-    const tl = gsap.timeline({
-      onComplete: () => {
-        letterScene.classList.add("is-delivered");
-        letterSuccess.setAttribute("aria-hidden", "false");
-        letterSuccess.inert = false;
-        letterForm.inert = true;
-        letterBusy = false;
-        letterDraft?.focus({ preventScroll: true });
-      },
-    });
-
-    tl.to(letterCard, {
-      y: 118,
-      z: -90,
-      rotationX: 22,
-      rotationY: -8,
-      scale: 0.72,
-      opacity: 0,
-      duration: 0.82,
-      ease: "power3.in",
-    })
-      .add(() => letterScene.classList.add("is-sealed"), "-=0.12")
-      .fromTo(
-        ".envelope-seal",
-        { scale: 0.35, rotation: -24, opacity: 0 },
-        { scale: 1, rotation: -7, opacity: 1, duration: 0.55, ease: "back.out(2.2)" },
-        "-=0.2",
-      )
-      .to(
-        letterEnvelope,
-        { y: 6, scale: 0.2, duration: 0.55, ease: "power3.inOut" },
-        "-=0.25",
-      )
-      .to(".envelope-shadow", { opacity: 0, duration: 0.3 }, "<")
-      .add(() => letterScene.classList.add("is-flying"), "-=0.05")
-      .fromTo(
-        letterDove,
-        { x: 130, y: 110, rotation: 10, scale: 0.7, opacity: 0 },
-        {
-          x: dovePickX,
-          y: dovePickY,
-          rotation: 0,
-          scale: 1,
-          opacity: 1,
-          duration: 0.55,
-          ease: "power2.out",
-        },
-        "+=0.05",
-      )
-      .fromTo(
-        ".dove-letter",
-        { xPercent: -50, y: 12, rotation: -8, scale: 0.55, opacity: 0 },
-        { xPercent: -50, y: 0, rotation: -8, scale: 1, opacity: 1, duration: 0.35, ease: "back.out(2)" },
-        "-=0.18",
-      )
-      .to(letterEnvelope, { opacity: 0, duration: 0.18 }, "-=0.05")
-      .fromTo(
-        ".dove-copy",
-        { xPercent: -50, y: 10, opacity: 0 },
-        { xPercent: -50, y: 0, opacity: 1, duration: 0.3 },
-        "-=0.12",
-      )
-      .to(
-        letterDove,
-        { x: dovePickX - 45, y: -300, rotation: -8, duration: 1.05, ease: "power2.in" },
-        "+=0.22",
-      )
-      .to([letterDove, ".dove-copy"], { opacity: 0, duration: 0.3 }, "-=0.3");
-  });
-
-  letterAgain?.addEventListener("click", resetLetter);
-}
-
-/* ------------------------------------------------------------------ */
-/*  Contact liquid field                                               */
-/* ------------------------------------------------------------------ */
-
-const contactSection = document.querySelector("#contact");
-const contactLiquidCanvas = document.querySelector("[data-contact-liquid]");
-
-function initContactLiquid(section, canvas) {
-  if (!section || !canvas) return;
-
-  const gl = canvas.getContext("webgl", {
-    alpha: true,
-    antialias: false,
-    powerPreference: "low-power",
-  });
-  if (!gl) {
-    initContactLiquid2D(section, canvas);
-    return;
-  }
-
-  const vertexSource = `
-    attribute vec2 a_position;
-    void main() {
-      gl_Position = vec4(a_position, 0.0, 1.0);
-    }
-  `;
-
-  const advectSource = `
-    precision highp float;
-
-    uniform sampler2D u_dye;
-    uniform vec2 u_resolution;
-    uniform vec2 u_mouse;
-    uniform float u_time;
-    uniform float u_delta;
-    uniform float u_energy;
-    uniform float u_spread;
-    uniform vec3 u_color;
-
-    void main() {
-      vec2 uv = gl_FragCoord.xy / u_resolution;
-      float aspect = u_resolution.x / u_resolution.y;
-      vec2 p = (uv - 0.5) * vec2(aspect, 1.0);
-      float t = u_time * 0.32;
-
-      vec2 mouse = (u_mouse - 0.5) * vec2(aspect, 1.0);
-      vec2 toMouse = p - mouse;
-      float distanceToMouse = length(toMouse);
-      float influence = exp(-distanceToMouse * distanceToMouse / mix(0.0006, 0.0035, u_spread)) * u_energy;
-
-      vec2 flow = vec2(
-        sin(p.y * 3.8 + t * 1.4) + 0.55 * sin(p.y * 7.2 - t * 1.1),
-        cos(p.x * 3.3 - t * 1.2) + 0.55 * cos(p.x * 6.4 + t * 0.9)
-      ) * 0.004;
-
-      flow += vec2(-toMouse.y, toMouse.x) / (distanceToMouse + 0.08) * influence * 0.05;
-      flow += toMouse * influence * 0.005;
-
-      vec2 previousUv = clamp(uv - flow * u_delta, 0.002, 0.998);
-      vec4 dye = texture2D(u_dye, previousUv);
-      dye.rgb *= 0.972;
-
-      float splat = exp(-dot(toMouse, toMouse) / mix(0.0003, 0.0015, u_spread)) * u_energy;
-      dye.rgb += u_color * splat * 0.72;
-      dye.rgb += vec3(1.0) * splat * 0.1;
-
-
-      gl_FragColor = vec4(clamp(dye.rgb, 0.0, 1.0), 1.0);
-    }
-  `;
-
-  const displaySource = `
-    precision highp float;
-
-    uniform sampler2D u_dye;
-    uniform vec2 u_resolution;
-
-    void main() {
-      vec2 uv = gl_FragCoord.xy / u_resolution;
-      vec3 color = texture2D(u_dye, uv).rgb;
-      color = pow(color, vec3(0.74));
-      gl_FragColor = vec4(color, 1.0);
-    }
-  `;
-
-  const compileShader = (type, source) => {
-    const shader = gl.createShader(type);
-    if (!shader) return null;
-    gl.shaderSource(shader, source);
-    gl.compileShader(shader);
-    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
-      gl.deleteShader(shader);
-      return null;
-    }
-    return shader;
-  };
-
-  const createProgram = (fragmentSource) => {
-    const vertexShader = compileShader(gl.VERTEX_SHADER, vertexSource);
-    const fragmentShader = compileShader(gl.FRAGMENT_SHADER, fragmentSource);
-    if (!vertexShader || !fragmentShader) return null;
-    const program = gl.createProgram();
-    if (!program) return null;
-    gl.attachShader(program, vertexShader);
-    gl.attachShader(program, fragmentShader);
-    gl.linkProgram(program);
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null;
-    return program;
-  };
-
-  const advectProgram = createProgram(advectSource);
-  const displayProgram = createProgram(displaySource);
-  if (!advectProgram || !displayProgram) {
-    initContactLiquid2D(section, canvas);
-    return;
-  }
-
-  const buffer = gl.createBuffer();
-  gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-  gl.bufferData(
-    gl.ARRAY_BUFFER,
-    new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]),
-    gl.STATIC_DRAW,
-  );
-
-  const advectUniforms = {
-    dye: gl.getUniformLocation(advectProgram, "u_dye"),
-    resolution: gl.getUniformLocation(advectProgram, "u_resolution"),
-    mouse: gl.getUniformLocation(advectProgram, "u_mouse"),
-    time: gl.getUniformLocation(advectProgram, "u_time"),
-    delta: gl.getUniformLocation(advectProgram, "u_delta"),
-    energy: gl.getUniformLocation(advectProgram, "u_energy"),
-    spread: gl.getUniformLocation(advectProgram, "u_spread"),
-    color: gl.getUniformLocation(advectProgram, "u_color"),
-  };
-  const displayUniforms = {
-    dye: gl.getUniformLocation(displayProgram, "u_dye"),
-    resolution: gl.getUniformLocation(displayProgram, "u_resolution"),
-  };
-
-  const bindQuad = (program) => {
-    const position = gl.getAttribLocation(program, "a_position");
-    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-    gl.enableVertexAttribArray(position);
-    gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
-  };
-
-  const createTarget = (width, height) => {
-    const texture = gl.createTexture();
-    const framebuffer = gl.createFramebuffer();
-    if (!texture || !framebuffer) return null;
-    gl.bindTexture(gl.TEXTURE_2D, texture);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, width, height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
-    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0);
-    if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) return null;
-    gl.clearColor(0, 0, 0, 1);
-    gl.clear(gl.COLOR_BUFFER_BIT);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-    return { texture, framebuffer };
-  };
-
-  let simWidth = 0;
-  let simHeight = 0;
-  let targets = null;
-  let readIndex = 0;
-  let contextLost = false;
-
-  const resize = () => {
-    if (contextLost) return;
-    const rect = section.getBoundingClientRect();
-    const maxDimension = 900;
-    const aspect = Math.max(0.1, rect.width / Math.max(1, rect.height));
-    let width;
-    let height;
-    if (aspect >= 1) {
-      width = maxDimension;
-      height = Math.max(1, Math.round(maxDimension / aspect));
-    } else {
-      height = maxDimension;
-      width = Math.max(192, Math.round(maxDimension * aspect));
-    }
-
-    if (width === simWidth && height === simHeight) return;
-    simWidth = width;
-    simHeight = height;
-    canvas.width = width;
-    canvas.height = height;
-
-    if (targets) {
-      targets.forEach((target) => {
-        gl.deleteTexture(target.texture);
-        gl.deleteFramebuffer(target.framebuffer);
-      });
-    }
-
-    const first = createTarget(width, height);
-    const second = createTarget(width, height);
-    if (!first || !second) {
-      targets = null;
-      return;
-    }
-    targets = [first, second];
-    readIndex = 0;
-  };
-
-  let targetX = 0.5;
-  let targetY = 0.62;
-  let currentX = targetX;
-  let currentY = targetY;
-  let targetEnergy = 0;
-  let energy = 0;
-  let targetSpread = 0.02;
-  let spread = targetSpread;
-  let lastPointerX = null;
-  let lastPointerY = null;
-  let lastPointerTime = 0;
-  let visible = false;
-  let running = false;
-  let raf = 0;
-  let lastTime = performance.now();
-  const startTime = performance.now();
-
-  const render = (time, delta) => {
-    if (!targets || contextLost) return;
-
-    const read = targets[readIndex];
-    const write = targets[1 - readIndex];
-
-    gl.bindFramebuffer(gl.FRAMEBUFFER, write.framebuffer);
-    gl.viewport(0, 0, simWidth, simHeight);
-    gl.useProgram(advectProgram);
-    bindQuad(advectProgram);
-    gl.activeTexture(gl.TEXTURE0);
-    gl.bindTexture(gl.TEXTURE_2D, read.texture);
-    gl.uniform1i(advectUniforms.dye, 0);
-    gl.uniform2f(advectUniforms.resolution, simWidth, simHeight);
-    gl.uniform2f(advectUniforms.mouse, currentX, currentY);
-    gl.uniform1f(advectUniforms.time, time);
-    gl.uniform1f(advectUniforms.delta, delta);
-    gl.uniform1f(advectUniforms.energy, energy);
-    gl.uniform1f(advectUniforms.spread, spread);
-    gl.uniform3f(advectUniforms.color, 0.84, 1.0, 0.29);
-    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-
-    readIndex = 1 - readIndex;
-
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-    gl.viewport(0, 0, canvas.width, canvas.height);
-    gl.useProgram(displayProgram);
-    bindQuad(displayProgram);
-    gl.activeTexture(gl.TEXTURE0);
-    gl.bindTexture(gl.TEXTURE_2D, targets[readIndex].texture);
-    gl.uniform1i(displayUniforms.dye, 0);
-    gl.uniform2f(displayUniforms.resolution, canvas.width, canvas.height);
-    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-  };
-
-  const frame = (now) => {
-    if (contextLost || !visible || document.hidden) {
-      running = false;
-      raf = 0;
-      return;
-    }
-
-    const delta = Math.min((now - lastTime) / 1000, 0.033);
-    lastTime = now;
-    targetEnergy *= Math.pow(0.18, delta);
-    targetSpread += (0.02 - targetSpread) * Math.min(1, delta * 3.2);
-    currentX += (targetX - currentX) * Math.min(1, delta * 18);
-    currentY += (targetY - currentY) * Math.min(1, delta * 18);
-    energy += (targetEnergy - energy) * Math.min(1, delta * 7);
-    spread += (targetSpread - spread) * Math.min(1, delta * 8);
-
-    render((now - startTime) / 1000, delta);
-    raf = window.requestAnimationFrame(frame);
-  };
-
-  const start = () => {
-    if (contextLost || running || prefersReduced) return;
-    running = true;
-    lastTime = performance.now();
-    raf = window.requestAnimationFrame(frame);
-  };
-
-  const stop = () => {
-    running = false;
-    if (raf) window.cancelAnimationFrame(raf);
-    raf = 0;
-  };
-
-  resize();
-
-  if (prefersReduced) {
-    render(0, 0.016);
-    return;
-  }
-
-  canvas.addEventListener(
-    "webglcontextlost",
-    (event) => {
-      event.preventDefault();
-      if (contextLost) return;
-      contextLost = true;
-      targets = null;
-      stop();
-      initContactLiquid2D(section, canvas);
-    },
-    { once: true },
-  );
-
-  section.addEventListener(
-    "pointermove",
-    (event) => {
-      const rect = section.getBoundingClientRect();
-      targetX = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width));
-      targetY = Math.min(1, Math.max(0, 1 - (event.clientY - rect.top) / rect.height));
-
-      const now = performance.now();
-      let speed = 0;
-      if (lastPointerX !== null) {
-        const distance = Math.hypot(event.clientX - lastPointerX, event.clientY - lastPointerY);
-        speed = (distance / Math.max(8, now - lastPointerTime)) * 1000;
-      }
-      lastPointerX = event.clientX;
-      lastPointerY = event.clientY;
-      lastPointerTime = now;
-
-      const shake = Math.min(1, Math.max(0, (speed - 600) / 2600));
-      targetEnergy = 0.06 + shake * 0.26;
-      targetSpread = 0.02 + shake * 0.18;
-    },
-    { passive: true },
-  );
-
-  section.addEventListener("pointerenter", (event) => {
-    const rect = section.getBoundingClientRect();
-    targetX = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width));
-    targetY = Math.min(1, Math.max(0, 1 - (event.clientY - rect.top) / rect.height));
-    targetEnergy = 0.06;
-    targetSpread = 0.02;
-    lastPointerX = event.clientX;
-    lastPointerY = event.clientY;
-    lastPointerTime = performance.now();
-  });
-
-  section.addEventListener("pointerleave", () => {
-    targetEnergy = 0;
-    targetSpread = 0.02;
-    lastPointerX = null;
-    lastPointerY = null;
-  });
-
-  new IntersectionObserver(
-    (entries) => {
-      visible = entries[0].isIntersecting;
-      if (visible) start();
-      else stop();
-    },
-    { rootMargin: "220px" },
-  ).observe(section);
-
-  document.addEventListener("visibilitychange", () => {
-    if (!document.hidden && visible) start();
-  });
-
-  new ResizeObserver(resize).observe(section);
-}
-
-function initContactLiquid2D(section, canvas) {
-  let context = canvas.getContext("2d");
-  if (!context) {
-    const replacement = canvas.cloneNode(false);
-    replacement.removeAttribute("width");
-    replacement.removeAttribute("height");
-    canvas.replaceWith(replacement);
-    canvas = replacement;
-    context = canvas.getContext("2d");
-  }
-  if (!context) return;
-
-  let width = 1;
-  let height = 1;
-  let targetX = 0.5;
-  let targetY = 0.62;
-  let currentX = targetX;
-  let currentY = targetY;
-  let targetEnergy = 0;
-  let energy = 0;
-  let targetSpread = 0.02;
-  let spread = targetSpread;
-  let lastPointerX = null;
-  let lastPointerY = null;
-  let lastPointerTime = 0;
-  let visible = false;
-  let running = false;
-  let raf = 0;
-  let lastTime = performance.now();
-  const startTime = performance.now();
-
-  const resize = () => {
-    const rect = section.getBoundingClientRect();
-    const maxPixels = 1_600_000;
-    const pixelCap = Math.sqrt(maxPixels / Math.max(1, rect.width * rect.height));
-    const dpr = Math.max(0.6, Math.min(window.devicePixelRatio || 1, 1.25, pixelCap));
-    const nextWidth = Math.max(1, Math.round(rect.width * dpr));
-    const nextHeight = Math.max(1, Math.round(rect.height * dpr));
-    if (canvas.width !== nextWidth || canvas.height !== nextHeight) {
-      canvas.width = nextWidth;
-      canvas.height = nextHeight;
-    }
-    width = rect.width;
-    height = rect.height;
-    context.setTransform(dpr, 0, 0, dpr, 0, 0);
-    context.fillStyle = "#050505";
-    context.fillRect(0, 0, width, height);
-  };
-
-  const draw = (now) => {
-    const time = (now - startTime) / 1000;
-    const pointerX = currentX * width;
-    const pointerY = (1 - currentY) * height;
-    const minSide = Math.min(width, height);
-    const brushRadius = minSide * (0.014 + spread * 0.04);
-
-    context.globalCompositeOperation = "source-over";
-    context.fillStyle = "rgba(5, 5, 5, 0.16)";
-    context.fillRect(0, 0, width, height);
-
-    if (energy > 0.01) {
-      context.globalCompositeOperation = "lighter";
-
-      const brush = context.createRadialGradient(
-        pointerX,
-        pointerY,
-        0,
-        pointerX,
-        pointerY,
-        brushRadius,
-      );
-      brush.addColorStop(0, `rgba(214, 255, 75, ${energy * 0.84})`);
-      brush.addColorStop(0.55, `rgba(214, 255, 75, ${energy * 0.34})`);
-      brush.addColorStop(1, "rgba(214, 255, 75, 0)");
-      context.fillStyle = brush;
-      context.beginPath();
-      context.arc(pointerX, pointerY, brushRadius, 0, Math.PI * 2);
-      context.fill();
-
-      const offsetX = Math.cos(time * 1.8) * brushRadius * 0.35;
-      const offsetY = Math.sin(time * 1.6) * brushRadius * 0.35;
-      const highlight = context.createRadialGradient(
-        pointerX + offsetX,
-        pointerY + offsetY,
-        0,
-        pointerX + offsetX,
-        pointerY + offsetY,
-        brushRadius * 0.45,
-      );
-      highlight.addColorStop(0, `rgba(242, 240, 233, ${energy * 0.52})`);
-      highlight.addColorStop(1, "rgba(242, 240, 233, 0)");
-      context.fillStyle = highlight;
-      context.beginPath();
-      context.arc(pointerX + offsetX, pointerY + offsetY, brushRadius * 0.45, 0, Math.PI * 2);
-      context.fill();
-
-      context.lineWidth = 1;
-      context.strokeStyle = `rgba(214, 255, 75, ${energy * 0.6})`;
-      context.beginPath();
-      context.arc(pointerX, pointerY, brushRadius * 0.92, time * 2.2, time * 2.2 + 1.5);
-      context.stroke();
-    }
-
-    context.globalCompositeOperation = "source-over";
-  };
-
-  const drawStatic = () => {
-    context.globalCompositeOperation = "source-over";
-    context.fillStyle = "#050505";
-    context.fillRect(0, 0, width, height);
-  };
-
-  const frame = (now) => {
-    if (!visible || document.hidden) {
-      running = false;
-      raf = 0;
-      return;
-    }
-
-    const delta = Math.min((now - lastTime) / 1000, 0.05);
-    lastTime = now;
-    targetEnergy *= Math.pow(0.18, delta);
-    targetSpread += (0.02 - targetSpread) * Math.min(1, delta * 3.2);
-    currentX += (targetX - currentX) * Math.min(1, delta * 18);
-    currentY += (targetY - currentY) * Math.min(1, delta * 18);
-    energy += (targetEnergy - energy) * Math.min(1, delta * 7);
-    spread += (targetSpread - spread) * Math.min(1, delta * 8);
-
-    draw(now, delta);
-    raf = window.requestAnimationFrame(frame);
-  };
-
-  const start = () => {
-    if (running || prefersReduced) return;
-    running = true;
-    lastTime = performance.now();
-    raf = window.requestAnimationFrame(frame);
-  };
-
-  const stop = () => {
-    running = false;
-    if (raf) window.cancelAnimationFrame(raf);
-    raf = 0;
-  };
-
-  resize();
-
-  if (prefersReduced) {
-    drawStatic();
-    return;
-  }
-
-  section.addEventListener(
-    "pointermove",
-    (event) => {
-      const rect = section.getBoundingClientRect();
-      targetX = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width));
-      targetY = Math.min(1, Math.max(0, 1 - (event.clientY - rect.top) / rect.height));
-
-      const now = performance.now();
-      let speed = 0;
-      if (lastPointerX !== null) {
-        const distance = Math.hypot(event.clientX - lastPointerX, event.clientY - lastPointerY);
-        speed = (distance / Math.max(8, now - lastPointerTime)) * 1000;
-      }
-      lastPointerX = event.clientX;
-      lastPointerY = event.clientY;
-      lastPointerTime = now;
-
-      const shake = Math.min(1, Math.max(0, (speed - 600) / 2600));
-      targetEnergy = 0.06 + shake * 0.26;
-      targetSpread = 0.02 + shake * 0.18;
-    },
-    { passive: true },
-  );
-
-  section.addEventListener("pointerenter", (event) => {
-    const rect = section.getBoundingClientRect();
-    targetX = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width));
-    targetY = Math.min(1, Math.max(0, 1 - (event.clientY - rect.top) / rect.height));
-    targetEnergy = 0.06;
-    targetSpread = 0.02;
-    lastPointerX = event.clientX;
-    lastPointerY = event.clientY;
-    lastPointerTime = performance.now();
-  });
-
-  section.addEventListener("pointerleave", () => {
-    targetEnergy = 0;
-    targetSpread = 0.02;
-    lastPointerX = null;
-    lastPointerY = null;
-  });
-
-  new IntersectionObserver(
-    (entries) => {
-      visible = entries[0].isIntersecting;
-      if (visible) start();
-      else stop();
-    },
-    { rootMargin: "220px" },
-  ).observe(section);
-
-  document.addEventListener("visibilitychange", () => {
-    if (!document.hidden && visible) start();
-  });
-
-  new ResizeObserver(resize).observe(section);
-}
-
-initContactLiquid(contactSection, contactLiquidCanvas);
 
 /* ------------------------------------------------------------------ */
 /*  Back to top                                                        */

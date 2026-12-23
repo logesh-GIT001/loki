@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -8,15 +8,7 @@
       name="description"
       content="Portfolio of Logeshwaran S — cybersecurity analyst, SOC analyst and vulnerability researcher. Acknowledged disclosures to Google, NVIDIA and CERT-In. Builder of ML-powered security tooling."
     />
-    <meta name="theme-color" content="#f2f0e9" />
-    <script>
-      try {
-        const savedTheme = localStorage.getItem("portfolio-theme");
-        if (savedTheme === "dark" || savedTheme === "light") {
-          document.documentElement.dataset.theme = savedTheme;
-        }
-      } catch (error) {}
-    </script>
+    <meta name="theme-color" content="#05070c" />
     <meta property="og:title" content="Logeshwaran S — Security Researcher &amp; SOC Analyst" />
     <meta
       property="og:description"
@@ -27,12 +19,12 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@300;400;500;600&family=JetBrains+Mono:wght@300;400;500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,200..800&family=Martian+Mono:wdth,wght@87.5,300..600&display=swap"
       rel="stylesheet"
     />
     <noscript>
     <style>
-      .preloader, .cursor, .scroll-progress, .noise { display: none !important; }
+      .preloader, .scroll-progress { display: none !important; }
       body { overflow: auto !important; }
     </style>
   </noscript>
@@ -40,53 +32,24 @@
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
 
-    <button
-      class="lamp"
-      type="button"
-      data-theme-toggle
-      data-cursor="Pull"
-      aria-label="Pull the cord for dark mode"
-      aria-pressed="false"
-    >
-      <span class="lamp-wire" aria-hidden="true"></span>
-      <span class="lamp-sway" aria-hidden="true">
-        <span class="lamp-head">
-          <span class="lamp-shade"></span>
-          <span class="lamp-bulb"></span>
-        </span>
-        <span class="lamp-cord"></span>
-      </span>
-      <span class="lamp-hint" aria-hidden="true">PULL</span>
-    </button>
-
-    <div class="ambient" aria-hidden="true">
-      <span class="ambient-blob ambient-blob-a"></span>
-      <span class="ambient-blob ambient-blob-b"></span>
-    </div>
-
-    <div class="noise" aria-hidden="true"></div>
+    <canvas class="starfield" data-starfield aria-hidden="true"></canvas>
     <div class="scroll-progress" aria-hidden="true"><span></span></div>
-
-    <div class="cursor" aria-hidden="true">
-      <div class="cursor-dot"></div>
-      <div class="cursor-ring"><span class="cursor-label"></span></div>
-    </div>
 
     <div class="preloader" aria-hidden="true">
       <div class="preloader-top">
         <span>LOGESHWARAN S</span>
-        <span>PORTFOLIO / VOL. 01</span>
+        <span>Portfolio 2026</span>
       </div>
       <div class="preloader-center">
-        <div class="preloader-word">
-          <span>SECURING</span>
-          <span class="preloader-count">00</span>
-        </div>
-        <div class="preloader-track"><i></i></div>
+        <svg class="preloader-orbit" viewBox="0 0 400 400" aria-hidden="true">
+          <circle class="preloader-planet" cx="200" cy="200" r="92" />
+          <circle class="preloader-limb" cx="200" cy="200" r="92" pathLength="100" />
+        </svg>
+        <span class="preloader-count">00</span>
       </div>
       <div class="preloader-bottom">
-        <span>INITIALISING SECURE SESSION</span>
-        <span>EST. TAMIL NADU, IN</span>
+        <span>Waiting for sunrise</span>
+        <span>Tamil Nadu, India</span>
       </div>
     </div>
 
@@ -146,7 +109,7 @@
       <div class="header-inner">
         <a href="#top" class="brand" aria-label="Logeshwaran — home">
           <span class="brand-mark">LS<span class="brand-dot"></span></span>
-          <span class="brand-text">LOGESHWARAN<br />S</span>
+          <span class="brand-text">Logeshwaran S</span>
         </a>
 
         <nav class="desktop-nav" aria-label="Primary">
@@ -186,48 +149,30 @@
 
     <main id="main">
       <!-- HERO -->
-      <section class="hero" id="top">
-        <div class="hero-bg" aria-hidden="true">
-          <div class="hero-grid"></div>
-          <div class="hero-glow"></div>
-          <div class="hero-rings">
-            <span class="orbit-ring orbit-ring-outer"></span>
-            <span class="orbit-ring orbit-ring-middle"></span>
-            <span class="orbit-ring orbit-ring-inner"></span>
-          </div>
+      <section class="sky" id="top">
+        <div class="sky-media" aria-hidden="true">
+          <video data-earth muted loop playsinline preload="none" poster="/media/earth-first.jpg" tabindex="-1">
+            <source media="(max-width: 760px)" src="/media/earth-mobile.mp4" type="video/mp4" />
+            <source src="/media/earth-1440.av1.mp4" type='video/mp4; codecs="av01.0.12M.10"' />
+            <source src="/media/earth-1080.mp4" type="video/mp4" />
+          </video>
         </div>
+        <canvas class="sky-meteors" data-sky-meteors aria-hidden="true"></canvas>
+        <div class="sky-shade" aria-hidden="true"></div>
 
-        <div class="hero-meta">
-          <span>PORTFOLIO — 2026</span>
-          <span class="hero-meta-mid">CYBER SECURITY / VULN RESEARCH / SOC</span>
-          <span>TAMIL NADU, IN — 11.12°N 77.34°E</span>
-        </div>
-
-        <div class="hero-title-wrap">
-          <h1 class="hero-title" aria-label="Security is a craft, not a feature.">
-            <span class="line"><span class="line-inner">SECURITY</span></span>
-            <span class="line"
-              ><span class="line-inner">IS A <em class="serif highlight">craft</em><span class="punct">.</span></span></span
-            >
-            <span class="line"
-              ><span class="line-inner">NOT A <em class="serif">feature</em><span class="punct">.</span></span></span
-            >
+        <div class="sky-content">
+          <h1 class="sky-title" aria-label="I keep watch on the night side.">
+            <span class="line"><span class="line-inner sky-lead">I keep watch on the</span></span>
+            <span class="line line-night"><span class="line-inner"><span class="sky-night" data-text="night side.">night side.</span></span></span>
           </h1>
-          <div class="hero-side-note" aria-hidden="true">
-            <span>SCROLL</span>
-            <i></i>
-          </div>
-        </div>
-
-        <div class="hero-bottom">
-          <div class="hero-copy-wrap">
-            <p class="hero-copy">
-              I'm <strong>Logeshwaran</strong> — a vulnerability researcher and SOC analyst.
-              I find what's broken, disclose it responsibly, and engineer the tools that keep it
+          <div class="sky-copy">
+            <p>
+              I'm <strong>Logeshwaran</strong>, a vulnerability researcher and SOC analyst.
+              I find what's broken, disclose it responsibly, and build the tools that keep it
               from happening again.
             </p>
-            <div class="hero-actions">
-              <a href="#work" class="magnetic btn btn-ink" data-cursor="Explore">
+            <div class="sky-actions">
+              <a href="#work" class="magnetic btn btn-acid" data-cursor="Explore">
                 <span>See the work</span>
                 <span class="btn-arrow">↓</span>
               </a>
@@ -236,81 +181,25 @@
               </a>
             </div>
           </div>
-
-          <div class="terminal-orbit" data-terminal-orbit>
-            <div class="terminal-window" data-terminal-window>
-              <div class="terminal-card" data-terminal aria-label="Interactive portfolio terminal">
-                <div class="terminal-bar" data-terminal-drag>
-                  <span class="terminal-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-                  <span class="terminal-title">visitor@logesh:~</span>
-                  <span class="terminal-badge" data-terminal-badge hidden>FLAG</span>
-                  <span class="terminal-live"><i></i>TTY 01</span>
-                  <span class="terminal-controls">
-                    <button
-                      class="terminal-control"
-                      type="button"
-                      data-terminal-minimize
-                      aria-label="Minimize terminal"
-                      aria-pressed="false"
-                    >
-                      −
-                    </button>
-                    <button
-                      class="terminal-control terminal-control-close"
-                      type="button"
-                      data-terminal-close
-                      aria-label="Close terminal"
-                    >
-                      ×
-                    </button>
-                  </span>
-                </div>
-                <div class="terminal-body" data-terminal-scroll>
-                  <div class="terminal-output" data-terminal-output aria-live="polite">
-                    <p class="terminal-line"><span class="t-ok">[ok]</span> secure shell established</p>
-                    <p class="terminal-line t-muted">session: visitor@logesh — tty01</p>
-                    <p class="terminal-line t-muted">filesystem: /home/visitor</p>
-                    <p class="terminal-line t-muted">type <span class="t-acid">help</span> to begin, or <span class="t-acid">ctf</span> for the hidden challenge.</p>
-                  </div>
-                  <form class="terminal-form" data-terminal-form>
-                    <label class="terminal-prompt" for="terminal-input" data-terminal-prompt>visitor@logesh:~$</label>
-                    <input
-                      id="terminal-input"
-                      class="terminal-input"
-                      data-terminal-input
-                      type="text"
-                      autocomplete="off"
-                      autocapitalize="off"
-                      spellcheck="false"
-                      aria-label="Terminal command"
-                    />
-                  </form>
-                </div>
-              </div>
-            </div>
-          </div>
         </div>
-
       </section>
 
       <div class="ticker ticker-acid" aria-hidden="true">
         <div class="ticker-track">
           <span>GOOGLE ANDROID VRP</span><i>✦</i><span>NVIDIA PSIRT</span><i>✦</i
           ><span>CERT-IN — GOVT. OF INDIA</span><i>✦</i><span>UNIVERSITY OF ILLINOIS</span><i>✦</i
-          ><span>VYRO.AI</span><i>✦</i><span>URBANPIPER</span><i>✦</i>
+          ><span>VYRO.AI</span><i>✦</i><span>URBANPIPER</span><i>✦</i><span>NASA</span><i>✦</i><span>ESA</span><i>✦</i><span>LENOVO</span><i>✦</i>
           <span>GOOGLE ANDROID VRP</span><i>✦</i><span>NVIDIA PSIRT</span><i>✦</i
           ><span>CERT-IN — GOVT. OF INDIA</span><i>✦</i><span>UNIVERSITY OF ILLINOIS</span><i>✦</i
-          ><span>VYRO.AI</span><i>✦</i><span>URBANPIPER</span><i>✦</i>
+          ><span>VYRO.AI</span><i>✦</i><span>URBANPIPER</span><i>✦</i><span>NASA</span><i>✦</i><span>ESA</span><i>✦</i><span>LENOVO</span><i>✦</i>
         </div>
       </div>
 
       <!-- ABOUT -->
       <section class="section about" id="about">
         <div class="section-head">
-          <span class="section-index">01</span>
           <span class="section-label">The Operator</span>
           <span class="section-rule"></span>
-          <span class="section-note">ABOUT / PROFILE</span>
         </div>
 
         <div class="about-grid">
@@ -382,10 +271,8 @@
       <!-- WORK -->
       <section class="section work" id="work">
         <div class="section-head">
-          <span class="section-index">02</span>
           <span class="section-label">Selected Work</span>
           <span class="section-rule"></span>
-          <span class="section-note">BUILT / SHIPPED</span>
         </div>
 
         <div class="work-intro">
@@ -398,7 +285,7 @@
 
         <div class="projects">
           <!-- PROJECT 01 -->
-          <article class="project-card project-dark" data-project data-index="01">
+          <article class="project-card project-dark" data-art="constellation" data-project data-index="01">
             <div class="project-meta">
               <span>PROJECT (i)</span>
               <span>ML / SOC / XAI</span>
@@ -492,7 +379,7 @@
           </article>
 
           <!-- PROJECT 02 -->
-          <article class="project-card project-light" data-project data-index="02">
+          <article class="project-card project-light" data-art="hexfield" data-project data-index="02">
             <div class="project-meta">
               <span>PROJECT (ii)</span>
               <span>SECURITY / DEVTOOLS</span>
@@ -567,7 +454,7 @@
           </article>
 
           <!-- PROJECT 03 -->
-          <article class="project-card project-acid" data-project data-index="03">
+          <article class="project-card project-acid" data-art="flare" data-project data-index="03">
             <div class="project-meta">
               <span>PROJECT (iii)</span>
               <span>DECEPTION / DETECTION</span>
@@ -639,15 +526,13 @@
       <!-- PROOF -->
       <section class="section proof dark-section" id="proof">
         <div class="section-head section-head-dark">
-          <span class="section-index">03</span>
           <span class="section-label">The Proof</span>
           <span class="section-rule"></span>
-          <span class="section-note">ACKNOWLEDGED / NOT ASSUMED</span>
         </div>
 
         <div class="proof-grid">
           <div class="proof-intro">
-            <h2 class="display reveal-heading">Acknowledged,<br /><em>not assumed.</em></h2>
+            <h2 class="display reveal-heading">Acknowledged, <br /><em>not assumed.</em></h2>
             <p class="reveal">
               Responsible disclosure is the cleanest proof of work in security. These findings were
               reviewed, reproduced and acknowledged by the teams that own the systems.
@@ -662,6 +547,7 @@
             <div class="disclosure">
               <button class="disclosure-row" data-tone="acid" aria-expanded="false" aria-haspopup="dialog">
                 <span class="d-index">01</span>
+                <span class="d-logo"><img src="/logos/google.svg" width="272" height="92" alt="" loading="lazy" /></span>
                 <span class="d-org">Google</span>
                 <span class="d-program">Android VRP</span>
                 <span class="d-status"><i></i>Acknowledged</span>
@@ -684,6 +570,7 @@
             <div class="disclosure">
               <button class="disclosure-row" data-tone="ink" aria-expanded="false" aria-haspopup="dialog">
                 <span class="d-index">02</span>
+                <span class="d-logo"><img src="/logos/nvidia.svg" width="656" height="120" alt="" loading="lazy" /></span>
                 <span class="d-org">NVIDIA</span>
                 <span class="d-program">PSIRT / Omniverse</span>
                 <span class="d-status"><i></i>Classified</span>
@@ -705,6 +592,7 @@
             <div class="disclosure">
               <button class="disclosure-row" data-tone="paper" aria-expanded="false" aria-haspopup="dialog">
                 <span class="d-index">03</span>
+                <span class="d-logo"><img src="/logos/certin.png" width="640" height="144" alt="" loading="lazy" /></span>
                 <span class="d-org">CERT-In</span>
                 <span class="d-program">Govt. of India</span>
                 <span class="d-status"><i></i>Reference issued</span>
@@ -726,6 +614,7 @@
             <div class="disclosure">
               <button class="disclosure-row" data-tone="ink" aria-expanded="false" aria-haspopup="dialog">
                 <span class="d-index">04</span>
+                <span class="d-logo"><img src="/logos/illinois.svg" width="150" height="27" alt="" loading="lazy" /></span>
                 <span class="d-org">Univ. of Illinois</span>
                 <span class="d-program">Web Security</span>
                 <span class="d-status"><i></i>Resolved</span>
@@ -746,6 +635,7 @@
             <div class="disclosure">
               <button class="disclosure-row" data-tone="acid" aria-expanded="false" aria-haspopup="dialog">
                 <span class="d-index">05</span>
+                <span class="d-logo"><img src="/logos/imagineart.svg" width="200" height="38" alt="" loading="lazy" /></span>
                 <span class="d-org">Vyro.ai</span>
                 <span class="d-program">Imagine Art</span>
                 <span class="d-status"><i></i>Resolved</span>
@@ -766,6 +656,7 @@
             <div class="disclosure">
               <button class="disclosure-row" data-tone="paper" aria-expanded="false" aria-haspopup="dialog">
                 <span class="d-index">06</span>
+                <span class="d-logo"><img src="/logos/urbanpiper.png" width="256" height="256" alt="" loading="lazy" /></span>
                 <span class="d-org">UrbanPiper</span>
                 <span class="d-program">Platform Security</span>
                 <span class="d-status"><i></i>Commended</span>
@@ -786,26 +677,78 @@
         </div>
       </section>
 
+      <!-- HALL OF FAME -->
+      <section class="section fame" id="hall-of-fame">
+        <h2 class="display reveal-heading">Hall of <em>Fame</em></h2>
+        <ul class="fame-list">
+          <li class="fame-item">
+            <div class="fame-logo"><img src="/logos/nasa.svg" width="110" height="92" alt="NASA logo" loading="lazy" /></div>
+            <h3>NASA</h3>
+            <p>National Aeronautics and Space Administration</p>
+          </li>
+          <li class="fame-item">
+            <div class="fame-logo"><img src="/logos/esa.svg" width="2060" height="800" alt="ESA logo" loading="lazy" /></div>
+            <h3>ESA</h3>
+            <p>European Space Agency</p>
+          </li>
+          <li class="fame-item">
+            <div class="fame-logo"><img src="/logos/lenovo.png" width="1600" height="533" alt="Lenovo logo" loading="lazy" /></div>
+            <h3>Lenovo</h3>
+            <p>Global PC and server manufacturer</p>
+          </li>
+        </ul>
+      </section>
+
       <!-- ARSENAL -->
       <section class="section arsenal" id="arsenal">
         <div class="section-head">
-          <span class="section-index">04</span>
           <span class="section-label">The Arsenal</span>
           <span class="section-rule"></span>
-          <span class="section-note">DEPTH / NOT DECORATION</span>
         </div>
 
         <div class="arsenal-intro">
           <h2 class="display reveal-heading">Depth, not <em>decoration.</em></h2>
           <p class="reveal">
-            The stack I use to investigate, automate and defend — from raw logs to production
-            tooling.
+            The stack I use to test, build and defend, from raw logs to the pipeline that
+            ships the fix.
           </p>
         </div>
 
         <div class="arsenal-grid">
+          <article class="arsenal-card arsenal-lead reveal">
+            <h3>DevSecOps</h3>
+            <ul>
+              <li>CI/CD pipeline security gates</li>
+              <li>SAST with custom detection rules</li>
+              <li>Hardcoded secrets detection</li>
+              <li>Severity-based triage on every commit</li>
+              <li>JSON, CSV and HTML security reports</li>
+            </ul>
+          </article>
+
+          <article class="arsenal-card arsenal-lead reveal">
+            <h3>VAPT</h3>
+            <ul>
+              <li>Web application penetration testing</li>
+              <li>Burp Suite &amp; manual validation</li>
+              <li>SQL &amp; command injection, RCE, path traversal</li>
+              <li>XSS, misconfiguration &amp; data exposure</li>
+              <li>Findings &amp; remediation reports</li>
+            </ul>
+          </article>
+
+          <article class="arsenal-card arsenal-lead reveal">
+            <h3>AI for Security</h3>
+            <ul>
+              <li>ML threat classification with XGBoost</li>
+              <li>Explainable AI with SHAP</li>
+              <li>Model serving with FastAPI</li>
+              <li>Analyst dashboards in Streamlit</li>
+              <li>AI-assisted security tooling</li>
+            </ul>
+          </article>
+
           <article class="arsenal-card card-wide reveal">
-            <span class="arsenal-index">01</span>
             <h3>SOC &amp; Detection</h3>
             <ul>
               <li>SIEM — Splunk / Microsoft Sentinel</li>
@@ -816,7 +759,6 @@
           </article>
 
           <article class="arsenal-card reveal">
-            <span class="arsenal-index">02</span>
             <h3>Systems &amp; Logs</h3>
             <ul>
               <li>Windows Event Logs / Sysmon</li>
@@ -827,7 +769,6 @@
           </article>
 
           <article class="arsenal-card reveal">
-            <span class="arsenal-index">03</span>
             <h3>Network</h3>
             <ul>
               <li>TCP/IP, DNS, HTTP/S</li>
@@ -837,24 +778,21 @@
           </article>
 
           <article class="arsenal-card reveal">
-            <span class="arsenal-index">04</span>
-            <h3>Offense / Web</h3>
+            <h3>Recon &amp; Research</h3>
             <ul>
-              <li>Burp Suite</li>
-              <li>XSS &amp; misconfiguration</li>
-              <li>Recon &amp; parameter fuzzing</li>
+              <li>Reconnaissance</li>
+              <li>Parameter fuzzing</li>
               <li>Responsible disclosure</li>
             </ul>
           </article>
 
           <article class="arsenal-card reveal">
-            <span class="arsenal-index">05</span>
             <h3>Code &amp; Automation</h3>
             <ul>
               <li>Python — parsing &amp; automation</li>
               <li>Bash scripting</li>
-              <li>ML-driven security tooling</li>
-              <li>CI/CD security gates</li>
+              <li>Regex &amp; CLI tools</li>
+              <li>Honeytokens &amp; deception</li>
             </ul>
           </article>
         </div>
@@ -876,10 +814,8 @@
       <!-- PATH -->
       <section class="section path" id="path">
         <div class="section-head">
-          <span class="section-index">05</span>
           <span class="section-label">The Path</span>
           <span class="section-rule"></span>
-          <span class="section-note">EXPERIENCE / EDUCATION</span>
         </div>
 
         <div class="path-intro">
@@ -906,7 +842,7 @@
 
           <div class="vault-stage">
             <div class="vault-cards" data-experience-track>
-              <article class="project-card project-dark experience-card vault-card is-active" data-experience-card data-index="01">
+              <article class="project-card project-dark experience-card vault-card is-active" data-art="orbits" data-experience-card data-index="01">
                 <div class="project-meta">
                   <span>EXPERIENCE (i)</span>
                   <span>INTERNSHIP / AI + SECURITY</span>
@@ -963,7 +899,7 @@
                 </div>
               </article>
 
-              <article class="project-card project-light experience-card vault-card" data-experience-card data-index="02">
+              <article class="project-card project-light experience-card vault-card" data-art="pulsar" data-experience-card data-index="02">
                 <div class="project-meta">
                   <span>EXPERIENCE (ii)</span>
                   <span>SOC / VAPT</span>
@@ -1027,7 +963,7 @@
                 </div>
               </article>
 
-              <article class="project-card project-acid experience-card vault-card" data-experience-card data-index="03">
+              <article class="project-card project-acid experience-card vault-card" data-art="meteors" data-experience-card data-index="03">
                 <div class="project-meta">
                   <span>EXPERIENCE (iii)</span>
                   <span>BUG BOUNTY / DISCLOSURE</span>
@@ -1085,7 +1021,7 @@
                 </div>
               </article>
 
-              <article class="project-card project-light experience-card vault-card" data-experience-card data-index="04">
+              <article class="project-card project-light experience-card vault-card" data-art="galaxy" data-experience-card data-index="04">
                 <div class="project-meta">
                   <span>EXPERIENCE (iv)</span>
                   <span>BLUE TEAM / LABS</span>
@@ -1158,21 +1094,81 @@
         </div>
       </section>
 
+      <!-- CONSOLE -->
+      <section class="section console" id="console">
+        <div class="console-copy">
+          <h2 class="display reveal-heading">Your turn. <em>Find the flag.</em></h2>
+          <p class="reveal">
+            This shell is real enough to explore. There is a challenge hidden in its filesystem:
+            type <kbd>ctf</kbd> for the briefing, or <kbd>help</kbd> to look around first.
+          </p>
+        </div>
+        <div class="terminal-orbit" data-terminal-orbit>
+          <div class="terminal-window" data-terminal-window>
+            <div class="terminal-card" data-terminal aria-label="Interactive portfolio terminal">
+              <div class="terminal-bar" data-terminal-drag>
+                <span class="terminal-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span class="terminal-title">visitor@logesh:~</span>
+                <span class="terminal-badge" data-terminal-badge hidden>FLAG</span>
+                <span class="terminal-live"><i></i>TTY 01</span>
+                <span class="terminal-controls">
+                  <button
+                    class="terminal-control"
+                    type="button"
+                    data-terminal-minimize
+                    aria-label="Minimize terminal"
+                    aria-pressed="false"
+                  >
+                    −
+                  </button>
+                  <button
+                    class="terminal-control terminal-control-close"
+                    type="button"
+                    data-terminal-close
+                    aria-label="Close terminal"
+                  >
+                    ×
+                  </button>
+                </span>
+              </div>
+              <div class="terminal-body" data-terminal-scroll>
+                <div class="terminal-output" data-terminal-output aria-live="polite">
+                  <p class="terminal-line"><span class="t-ok">[ok]</span> secure shell established</p>
+                  <p class="terminal-line t-muted">session: visitor@logesh — tty01</p>
+                  <p class="terminal-line t-muted">filesystem: /home/visitor</p>
+                  <p class="terminal-line t-muted">type <span class="t-acid">help</span> to begin, or <span class="t-acid">ctf</span> for the hidden challenge.</p>
+                </div>
+                <form class="terminal-form" data-terminal-form>
+                  <label class="terminal-prompt" for="terminal-input" data-terminal-prompt>visitor@logesh:~$</label>
+                  <input
+                    id="terminal-input"
+                    class="terminal-input"
+                    data-terminal-input
+                    type="text"
+                    autocomplete="off"
+                    autocapitalize="off"
+                    spellcheck="false"
+                    aria-label="Terminal command"
+                  />
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <!-- CONTACT -->
       <section class="contact dark-section" id="contact">
-        <canvas class="contact-liquid" data-contact-liquid aria-hidden="true"></canvas>
         <div class="contact-top">
           <div class="section-head section-head-dark">
-            <span class="section-index">06</span>
             <span class="section-label">Open Channel</span>
             <span class="section-rule"></span>
-            <span class="section-note">AVAILABLE FOR WORK</span>
           </div>
 
           <div class="contact-main">
             <h2 class="contact-title">
-              <span class="contact-line"><span class="line-inner">LET'S MAKE</span></span>
-              <span class="contact-line"><span class="line-inner">IT <em>unbreakable.</em></span></span>
+              <span class="contact-line"><span class="line-inner">Let's make</span></span>
+              <span class="contact-line"><span class="line-inner">it <em>unbreakable.</em></span></span>
             </h2>
 
             <div class="contact-side">
@@ -1205,6 +1201,7 @@
               <div class="letter-notes">
                 <span><i aria-hidden="true"></i> Direct to my inbox</span>
                 <span><i aria-hidden="true"></i> Replies within 48 hours</span>
+                <span><i aria-hidden="true"></i> Delivered by FormSubmit</span>
               </div>
             </div>
 
@@ -1232,7 +1229,7 @@
                           />
                         </label>
                         <label class="letter-field">
-                          <span>Your email</span>
+                          <span>Your email, so I can reply</span>
                           <input
                             type="email"
                             name="email"
@@ -1255,6 +1252,8 @@
                         ></textarea>
                       </label>
 
+                      <input class="letter-trap" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
                       <div class="letter-form-foot">
                         <span
                           class="letter-error"
@@ -1264,7 +1263,7 @@
                           aria-live="polite"
                         ></span>
                         <button class="letter-send magnetic" type="submit" data-cursor="Seal">
-                          <span>Seal &amp; send</span>
+                          <span>Seal the letter</span>
                           <span class="letter-send-arrow" aria-hidden="true">↗</span>
                         </button>
                       </div>
@@ -1280,28 +1279,12 @@
                   <div class="envelope-seal"><span>LS</span></div>
                 </div>
 
-                <div class="dove-flight" data-letter-dove aria-hidden="true">
-                  <svg class="dove-svg" viewBox="0 0 160 120" fill="none">
-                    <path
-                      d="M22 72c19-9 35-11 54-5 7-15 20-24 39-28-5 11-5 20-1 28 11 3 19 9 26 19-14-3-23-1-33 5-12 9-28 12-47 7-14-4-26-12-38-26Z"
-                      fill="currentColor"
-                    />
-                    <path
-                      class="dove-wing"
-                      d="M60 69C69 45 92 29 122 25c-9 9-16 21-17 35 9 1 17 5 24 12-16 1-28 5-37 13-11-3-20-8-32-16Z"
-                      fill="currentColor"
-                    />
-                    <path
-                      d="M44 83c-5 5-9 11-11 19 8-3 15-7 20-12"
-                      stroke="currentColor"
-                      stroke-width="2.5"
-                      stroke-linecap="round"
-                    />
-                    <circle cx="111" cy="40" r="2.1" fill="var(--ink)" />
-                    <path d="M123 43l11-3-10 7" fill="var(--ink)" />
-                  </svg>
-                  <span class="dove-letter"><span>LS</span></span>
-                  <span class="dove-copy">I'LL DELIVER IT.</span>
+                <div class="letter-sealed" data-letter-sealed inert>
+                  <button class="btn btn-acid letter-release" type="button" data-letter-release data-cursor="Release">
+                    <span>Send by dove</span>
+                    <span class="btn-arrow">↗</span>
+                  </button>
+                  <button class="letter-again" type="button" data-letter-edit>Open and edit</button>
                 </div>
 
                 <div
@@ -1312,16 +1295,12 @@
                   inert
                 >
                   <span class="letter-success-mark" aria-hidden="true">✦</span>
-                  <p>Sealed and ready.</p>
-                  <span>Your note is folded and wax-sealed. Open the draft to send it from your inbox.</span>
-                  <div class="letter-success-actions">
-                    <a
-                      class="letter-draft"
-                      data-letter-draft
-                      href="mailto:logesh.spy@gmail.com"
-                      data-cursor="Open"
-                    >
-                      Open mail draft <span aria-hidden="true">↗</span>
+                  <p data-letter-title>On its way.</p>
+                  <span data-letter-status>The dove is in the air. Hold on a moment.</span>
+                  <div class="letter-success-actions" data-letter-actions hidden>
+                    <button class="btn btn-acid" type="button" data-letter-retry hidden>Try again</button>
+                    <a class="letter-again" data-letter-draft href="mailto:logesh.spy@gmail.com" hidden>
+                      Send from my email app
                     </a>
                     <button class="letter-again" type="button" data-letter-again>
                       Write another

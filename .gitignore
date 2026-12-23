@@ -4,3 +4,8 @@ dist
 *.log
 cont.txt
 portfoliotoken.txt
+
+# Local source footage and downloads (the site uses public/media)
+/*.mp4
+/*.crdownload
+/Screenshot_*.png
